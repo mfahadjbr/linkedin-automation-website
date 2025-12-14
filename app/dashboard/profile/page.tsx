@@ -1,167 +1,105 @@
 'use client'
 
 import { useState } from 'react'
-import { useAuth } from '@/hooks/auth/useAuth'
-import { useLinkedIn } from '@/hooks/linkedin/useLinkedIn'
-import { Button } from '@/components/ui/button'
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
-import { Linkedin, Check, RefreshCw } from 'lucide-react'
 
 export default function ProfilePage() {
-  const { user, logout } = useAuth()
-  const { isConnected, isLoading: linkedInLoading, connectLinkedIn, disconnectLinkedIn, error: linkedInError } = useLinkedIn()
-  const [isDark, setIsDark] = useState(false)
-
-  const toggleDarkMode = () => {
-    setIsDark(!isDark)
-    document.documentElement.classList.toggle('dark')
-  }
-
-  const handleLinkedInToggle = async () => {
-    try {
-      if (isConnected) {
-        await disconnectLinkedIn()
-      } else {
-        await connectLinkedIn()
-      }
-    } catch (error) {
-      // Error handled by reducer
-    }
-  }
-
-  const fullName = user?.full_name || 'User'
-  const nameParts = fullName.split(' ')
-  const firstName = nameParts[0] || ''
-  const lastName = nameParts.slice(1).join(' ') || ''
-
   return (
-    <div className={`bg-gray-100 dark:bg-gray-900 font-sans min-h-screen text-gray-900 dark:text-gray-100 antialiased transition-colors duration-200 ${isDark ? 'dark' : ''}`}>
-      <div className="max-w-4xl mx-auto px-6 py-10 space-y-8">
-        {/* Profile Header */}
-        <Card>
-          <CardHeader>
-            <div className="flex flex-col md:flex-row md:items-center justify-between">
-              <div>
-                <CardTitle className="text-2xl">Welcome, {fullName}</CardTitle>
-                <CardDescription className="mt-1">{user?.email}</CardDescription>
+    <div className="max-w-4xl mx-auto px-6 py-10 space-y-8">
+      {/* Profile Header */}
+      <div className="bg-blue-600 rounded-xl shadow-lg overflow-hidden relative">
+        <div className="absolute inset-0 opacity-10">
+          <svg height="100%" width="100%" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <pattern height="20" id="dots" patternUnits="userSpaceOnUse" width="20">
+                <circle cx="2" cy="2" fill="white" r="1"></circle>
+              </pattern>
+            </defs>
+            <rect fill="url(#dots)" height="100%" width="100%"></rect>
+          </svg>
+        </div>
+        <div className="relative p-8 flex flex-col md:flex-row md:items-center justify-between z-10">
+          <div className="flex flex-col md:flex-row items-center md:space-x-6">
+            <div className="relative">
+              <div className="w-24 h-24 rounded-full border-4 border-white/30 p-1">
+                <img 
+                  alt="Profile Picture of Muhammad Uzair Yasin" 
+                  className="w-full h-full rounded-full object-cover shadow-sm bg-white" 
+                  src="https://lh3.googleusercontent.com/aida-public/AB6AXuDm3c7PO-CCp9rNxAkGSk7Q_ZgL-BSZKV3e5119a9xwQw2t-6AQQGSYZJmTa5peSuDz8w7c4wBLXO1sIpbdoZNg8V8Vdndc-jlqOj_K6iyWQP8ACV3pngnrsHpNWyFGAmEeP81BnvNTq_jvpaTeOiN2p_2eD8jQ-L2OEejn4YB0zSwJ_8_lKdx24RoXJi05N4Ka99OMWnkOgoZOBgsWNs_IXz1F_xb1D5gHI0IVjONZXSTNnCF87T9nKgx52ayVmgN0dqLI8VXyJGo"
+                />
               </div>
-              <Button
-                onClick={handleLinkedInToggle}
-                disabled={linkedInLoading}
-                variant={isConnected ? "destructive" : "default"}
-                className="mt-4 md:mt-0"
-              >
-                {linkedInLoading ? (
-                  <>
-                    <RefreshCw className="mr-2 h-4 w-4 animate-spin" />
-                    {isConnected ? 'Disconnecting...' : 'Connecting...'}
-                  </>
-                ) : isConnected ? (
-                  <>
-                    <Linkedin className="mr-2 h-4 w-4" />
-                    Disconnect LinkedIn
-                  </>
-                ) : (
-                  <>
-                    <Linkedin className="mr-2 h-4 w-4" />
-                    Connect LinkedIn
-                  </>
-                )}
-              </Button>
-            </div>
-          </CardHeader>
-          <CardContent>
-            {linkedInError && (
-              <div className="mb-4 p-3 bg-red-50 dark:bg-red-900/20 text-red-700 dark:text-red-400 rounded-lg text-sm">
-                {linkedInError}
-              </div>
-            )}
-            {isConnected && (
-              <div className="flex items-center gap-2 text-green-600 dark:text-green-400">
-                <Check className="h-5 w-5" />
-                <span className="font-medium">LinkedIn Connected</span>
-              </div>
-            )}
-          </CardContent>
-        </Card>
-
-        {/* Profile Information */}
-        <Card>
-          <CardHeader>
-            <CardTitle>Profile Information</CardTitle>
-            <CardDescription>Your account details</CardDescription>
-          </CardHeader>
-          <CardContent>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              <div>
-                <label className="block text-xs font-bold text-gray-600 dark:text-gray-400 uppercase tracking-wider mb-2">
-                  Username
-                </label>
-                <div className="p-3 bg-gray-50 dark:bg-gray-800/50 rounded-lg border">
-                  <span className="text-base font-medium text-gray-900 dark:text-gray-100">
-                    {user?.username || 'N/A'}
-                  </span>
-                </div>
-              </div>
-              <div>
-                <label className="block text-xs font-bold text-gray-600 dark:text-gray-400 uppercase tracking-wider mb-2">
-                  Full Name
-                </label>
-                <div className="p-3 bg-gray-50 dark:bg-gray-800/50 rounded-lg border">
-                  <span className="text-base font-medium text-gray-900 dark:text-gray-100">
-                    {fullName}
-                  </span>
-                </div>
-              </div>
-              <div className="md:col-span-2">
-                <label className="block text-xs font-bold text-gray-600 dark:text-gray-400 uppercase tracking-wider mb-2">
-                  Email
-                </label>
-                <div className="p-3 bg-gray-50 dark:bg-gray-800/50 rounded-lg border">
-                  <span className="text-base font-medium text-gray-900 dark:text-gray-100">
-                    {user?.email || 'N/A'}
-                  </span>
-                </div>
-              </div>
-              <div>
-                <label className="block text-xs font-bold text-gray-600 dark:text-gray-400 uppercase tracking-wider mb-2">
-                  Account Status
-                </label>
-                <div className="p-3 bg-gray-50 dark:bg-gray-800/50 rounded-lg border">
-                  <span className={`text-base font-medium ${user?.is_active ? 'text-green-600 dark:text-green-400' : 'text-red-600 dark:text-red-400'}`}>
-                    {user?.is_active ? 'Active' : 'Inactive'}
-                  </span>
-                </div>
-              </div>
-              <div>
-                <label className="block text-xs font-bold text-gray-600 dark:text-gray-400 uppercase tracking-wider mb-2">
-                  Member Since
-                </label>
-                <div className="p-3 bg-gray-50 dark:bg-gray-800/50 rounded-lg border">
-                  <span className="text-base font-medium text-gray-900 dark:text-gray-100">
-                    {user?.created_at ? new Date(user.created_at).toLocaleDateString() : 'N/A'}
-                  </span>
-                </div>
+              <div className="absolute bottom-1 right-1 bg-green-500 text-white rounded-full p-1 border-2 border-blue-600 shadow-sm flex items-center justify-center">
+                <span className="material-icons-outlined text-sm" style={{fontSize: '14px'}}>check</span>
               </div>
             </div>
-          </CardContent>
-        </Card>
-
-        {/* Dark Mode Toggle */}
-        <div className="fixed bottom-6 right-6">
-          <Button
-            onClick={toggleDarkMode}
-            size="icon"
-            className="rounded-full shadow-lg"
-          >
-            {isDark ? (
-              <span className="text-lg">🌞</span>
-            ) : (
-              <span className="text-lg">🌙</span>
-            )}
-          </Button>
+            <div className="text-center md:text-left mt-4 md:mt-0 text-white">
+              <h1 className="text-2xl font-bold tracking-tight">Muhammad Uzair Yasin</h1>
+              <div className="flex flex-col md:flex-row md:items-center mt-1 space-y-1 md:space-y-0 md:space-x-3 text-blue-100 text-sm">
+                <span className="flex items-center justify-center md:justify-start">
+                  <span className="material-icons-outlined text-sm mr-1.5">email</span>
+                  uzairyasin83@gmail.com
+                </span>
+                <span className="hidden md:inline">•</span>
+                <span className="bg-white/20 px-2 py-0.5 rounded text-xs font-medium flex items-center self-center">
+                  <span className="material-icons-outlined text-xs mr-1">verified</span> Verified
+                </span>
+              </div>
+            </div>
+          </div>
+          <div className="mt-6 md:mt-0">
+            <button className="bg-white/10 hover:bg-white/20 text-white border border-white/40 px-4 py-2 rounded-lg text-sm font-medium transition-all flex items-center">
+              <span className="material-icons-outlined text-sm mr-2 animate-spin-slow">refresh</span>
+              Refresh
+            </button>
+          </div>
         </div>
       </div>
+
+      {/* Profile Information */}
+      <div className="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 transition-colors duration-200">
+        <div className="px-8 py-6 border-b border-gray-200 dark:border-gray-700">
+          <h2 className="text-lg font-semibold text-gray-900 dark:text-gray-100">Profile Information</h2>
+          <p className="text-sm text-gray-600 dark:text-gray-400 mt-1">Basic details fetched from your LinkedIn account.</p>
+        </div>
+        <div className="p-8">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-8">
+            <div className="group">
+              <label className="block text-xs font-bold text-gray-600 dark:text-gray-400 uppercase tracking-wider mb-2">First Name</label>
+              <div className="flex items-center justify-between p-3 bg-gray-50 dark:bg-gray-800/50 rounded-lg border border-transparent group-hover:border-gray-200 dark:group-hover:border-gray-600 transition-all">
+                <span className="text-base font-medium text-gray-900 dark:text-gray-100">Muhammad Uzair</span>
+                <span className="material-icons-outlined text-gray-400 opacity-0 group-hover:opacity-100 text-sm cursor-pointer">content_copy</span>
+              </div>
+            </div>
+            <div className="group">
+              <label className="block text-xs font-bold text-gray-600 dark:text-gray-400 uppercase tracking-wider mb-2">Last Name</label>
+              <div className="flex items-center justify-between p-3 bg-gray-50 dark:bg-gray-800/50 rounded-lg border border-transparent group-hover:border-gray-200 dark:group-hover:border-gray-600 transition-all">
+                <span className="text-base font-medium text-gray-900 dark:text-gray-100">Yasin</span>
+                <span className="material-icons-outlined text-gray-400 opacity-0 group-hover:opacity-100 text-sm cursor-pointer">content_copy</span>
+              </div>
+            </div>
+            <div className="group md:col-span-2">
+              <label className="block text-xs font-bold text-gray-600 dark:text-gray-400 uppercase tracking-wider mb-2">Primary Email</label>
+              <div className="flex items-center justify-between p-3 bg-gray-50 dark:bg-gray-800/50 rounded-lg border border-transparent group-hover:border-gray-200 dark:group-hover:border-gray-600 transition-all">
+                <span className="text-base font-medium text-gray-900 dark:text-gray-100">uzairyasin83@gmail.com</span>
+                <span className="bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-400 text-xs px-2 py-1 rounded font-medium">Verified</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <style jsx>{`
+        @keyframes spin-slow {
+          from {
+            transform: rotate(0deg);
+          }
+          to {
+            transform: rotate(360deg);
+          }
+        }
+        .animate-spin-slow:hover {
+          animation: spin-slow 2s linear infinite;
+        }
+      `}</style>
     </div>
   )
 }

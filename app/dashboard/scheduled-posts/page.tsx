@@ -1,134 +1,135 @@
 'use client'
 
-import { useEffect } from 'react'
-import { useScheduledPosts } from '@/hooks/scheduledPosts/useScheduledPosts'
-import { Button } from '@/components/ui/button'
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
-import { Calendar, Loader2, Plus, Edit, Trash2, Clock } from 'lucide-react'
-import { format } from 'date-fns'
+import { useState } from 'react'
 
 export default function ScheduledPostsPage() {
-  const { posts, total, isLoading, error, list, deletePost } = useScheduledPosts()
-
-  useEffect(() => {
-    list({ platform: 'linkedin', status: 'scheduled', limit: 20, offset: 0 })
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [])
-
-  const handleDelete = async (postId: string) => {
-    if (confirm('Are you sure you want to delete this scheduled post?')) {
-      try {
-        await deletePost(postId)
-        // Refresh the list to ensure consistency
-        setTimeout(() => list({ platform: 'linkedin', status: 'scheduled', limit: 20, offset: 0 }), 500)
-      } catch (error) {
-        // Error handled by reducer
-      }
-    }
-  }
-
   return (
-    <div className="space-y-6">
-      <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-2xl font-bold">Scheduled Posts</h1>
-          <p className="text-muted-foreground mt-1">
-            {isLoading ? 'Loading...' : `Manage your scheduled LinkedIn posts (${total} total)`}
-          </p>
+    <div className="min-h-full">
+      {/* Header */}
+      <div className="h-16 bg-white dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700 flex items-center justify-between px-6 md:px-8">
+        <h1 className="text-xl font-semibold text-gray-800 dark:text-gray-100">Scheduled Posts</h1>
+        <div className="flex items-center space-x-4">
+          <div className="flex items-center space-x-2">
+            <img alt="User Avatar" className="w-8 h-8 rounded-full border border-gray-200 dark:border-gray-600" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCr-zVBCyldGTr-N0P4UDy1cNQ2gl5gRvJlw-m7MTkdd1j7ZTkwOnlaRUijaCsUQ5vOseZ-7g8Un7b7MTac0uSBzdYg9Wb62r630DsexobHdF3n3saEhgZGIhkLcSyC7s7Y65kOXw_c1eKJLV3ZA2Tdoko0wZtWmpn-SP9vcTsWLwe-mfyoqTu-wU1qENcQIAL-4YVhnYzwF097fD8Q8tOTitCysiM05x4GR30EgWcbOF8TqCjStUMS11bQlJQTrnqPWkiB35we-jI"/>
+          </div>
         </div>
-        <Button>
-          <Plus className="mr-2 h-4 w-4" />
-          New Post
-        </Button>
       </div>
 
-      {error && (
-        <Card className="border-destructive">
-          <CardContent className="pt-6">
-            <p className="text-sm text-destructive">{error}</p>
-          </CardContent>
-        </Card>
-      )}
-
-      {isLoading && posts.length === 0 ? (
-        <Card>
-          <CardContent className="pt-6">
-            <div className="flex items-center justify-center py-8">
-              <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
-            </div>
-          </CardContent>
-        </Card>
-      ) : posts.length === 0 ? (
-        <Card>
-          <CardContent className="pt-6">
-            <div className="flex flex-col items-center justify-center py-12 text-center">
-              <Calendar className="h-12 w-12 text-muted-foreground mb-4" />
-              <h3 className="text-lg font-semibold mb-2">No scheduled posts found</h3>
-              <p className="text-sm text-muted-foreground mb-4 max-w-sm">
-                You're all caught up! Schedule a new post to see it appear here in your timeline.
-              </p>
-              <Button>
-                <Plus className="mr-2 h-4 w-4" />
-                Schedule a post
-              </Button>
-            </div>
-          </CardContent>
-        </Card>
-      ) : (
-        <div className="space-y-4">
-          {posts.map((post) => (
-            <Card key={post.scheduled_post_id}>
-              <CardHeader>
-                <div className="flex items-start justify-between">
-                  <div className="flex-1">
-                    <CardTitle className="text-lg">
-                      {post.post_data?.text?.substring(0, 100) || 'Scheduled Post'}
-                      {post.post_data?.text && post.post_data.text.length > 100 && '...'}
-                    </CardTitle>
-                    <CardDescription className="mt-2">
-                      <div className="flex items-center gap-4">
-                        <span className="flex items-center gap-1">
-                          <Clock className="h-4 w-4" />
-                          {format(new Date(post.scheduled_time), 'PPP p')}
-                        </span>
-                        <span className={`px-2 py-1 rounded text-xs font-medium ${
-                          post.status === 'scheduled' ? 'bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-400' :
-                          post.status === 'posted' ? 'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400' :
-                          post.status === 'failed' ? 'bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400' :
-                          'bg-gray-100 text-gray-700 dark:bg-gray-900/30 dark:text-gray-400'
-                        }`}>
-                          {post.status}
-                        </span>
-                      </div>
-                    </CardDescription>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <Button variant="outline" size="icon">
-                      <Edit className="h-4 w-4" />
-                    </Button>
-                    <Button
-                      variant="destructive"
-                      size="icon"
-                      onClick={() => handleDelete(post.scheduled_post_id)}
-                    >
-                      <Trash2 className="h-4 w-4" />
-                    </Button>
-                  </div>
-                </div>
-              </CardHeader>
-              {post.post_data?.media_id && (
-                <CardContent>
-                  <img
-                    src={post.post_data.media_id}
-                    alt="Post media"
-                    className="rounded-lg max-w-sm"
-                  />
-                </CardContent>
-              )}
-            </Card>
-          ))}
+      {/* Content */}
+      <div className="max-w-5xl mx-auto px-6 py-8">
+        {/* Page Header */}
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between mb-8">
+          <div>
+            <h2 className="text-lg font-medium text-gray-800 dark:text-gray-100">Manage your scheduled LinkedIn posts</h2>
+            <p className="text-sm text-gray-600 dark:text-gray-400 mt-1">View, edit, or delete upcoming content.</p>
+          </div>
+          <button className="mt-4 sm:mt-0 flex items-center justify-center bg-blue-700 hover:bg-blue-800 text-white px-4 py-2 rounded-md text-sm font-medium shadow-sm transition-colors focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-700">
+            <span className="material-icons text-base mr-2">add</span>
+            New Post
+          </button>
         </div>
-      )}
+
+        {/* Upcoming Queue */}
+        <div className="bg-white dark:bg-gray-800 shadow rounded-lg border border-gray-200 dark:border-gray-700 mb-10">
+          <div className="px-6 py-4 border-b border-gray-200 dark:border-gray-700">
+            <h3 className="text-base font-semibold text-gray-800 dark:text-gray-100">Upcoming Queue</h3>
+          </div>
+          <div className="p-12 flex flex-col items-center justify-center text-center">
+            <div className="bg-gray-100 dark:bg-gray-800 p-4 rounded-full mb-4">
+              <span className="material-icons text-4xl text-gray-400 dark:text-gray-500">schedule</span>
+            </div>
+            <h3 className="text-lg font-medium text-gray-800 dark:text-gray-100 mb-1">No scheduled or failed posts found</h3>
+            <p className="text-gray-600 dark:text-gray-400 text-sm max-w-sm mx-auto mb-6">You're all caught up! Schedule a new post to see it appear here in your timeline.</p>
+            <button className="text-blue-700 hover:text-blue-800 font-medium text-sm">Schedule a post to see it here</button>
+          </div>
+        </div>
+
+        {/* Schedule New Post */}
+        <div className="space-y-6">
+          <div className="flex items-center justify-between">
+            <h3 className="text-lg font-semibold text-gray-800 dark:text-gray-100">Schedule New Post</h3>
+            <div className="flex items-center space-x-2 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-md p-1">
+              <button className="p-1 hover:bg-gray-100 dark:hover:bg-gray-700 rounded transition-colors text-gray-600 dark:text-gray-400">
+                <span className="material-icons text-sm">chevron_left</span>
+              </button>
+              <span className="text-sm font-medium px-2 text-gray-800 dark:text-gray-100">Tuesday, November 4</span>
+              <button className="p-1 hover:bg-gray-100 dark:hover:bg-gray-700 rounded transition-colors text-gray-600 dark:text-gray-400">
+                <span className="material-icons text-sm">chevron_right</span>
+              </button>
+            </div>
+          </div>
+
+          {/* Time Slots */}
+          <div className="bg-white dark:bg-gray-800 shadow rounded-lg border border-gray-200 dark:border-gray-700 overflow-hidden">
+            {/* 9:00 AM */}
+            <div className="flex items-center p-4 border-b border-gray-200 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-800/50 transition-colors group">
+              <div className="w-24 flex-shrink-0 text-sm font-medium text-gray-600 dark:text-gray-400">
+                9:00 AM
+              </div>
+              <div className="flex-1 border-l border-dashed border-gray-300 dark:border-gray-700 h-8 mx-4 group-hover:border-blue-700 group-hover:border-solid transition-colors"></div>
+              <button className="opacity-0 group-hover:opacity-100 flex items-center bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-600 hover:border-blue-700 text-gray-600 dark:text-gray-400 hover:text-blue-700 px-3 py-1.5 rounded text-xs font-medium transition-all shadow-sm">
+                <span className="material-icons text-xs mr-1">add</span> New
+              </button>
+            </div>
+
+            {/* 12:00 PM */}
+            <div className="flex items-center p-4 border-b border-gray-200 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-800/50 transition-colors group">
+              <div className="w-24 flex-shrink-0 text-sm font-medium text-gray-600 dark:text-gray-400">
+                12:00 PM
+              </div>
+              <div className="flex-1 border-l border-dashed border-gray-300 dark:border-gray-700 h-8 mx-4 group-hover:border-blue-700 group-hover:border-solid transition-colors"></div>
+              <button className="opacity-0 group-hover:opacity-100 flex items-center bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-600 hover:border-blue-700 text-gray-600 dark:text-gray-400 hover:text-blue-700 px-3 py-1.5 rounded text-xs font-medium transition-all shadow-sm">
+                <span className="material-icons text-xs mr-1">add</span> New
+              </button>
+            </div>
+
+            {/* 3:00 PM */}
+            <div className="flex items-center p-4 border-b border-gray-200 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-800/50 transition-colors group">
+              <div className="w-24 flex-shrink-0 text-sm font-medium text-gray-600 dark:text-gray-400">
+                3:00 PM
+              </div>
+              <div className="flex-1 border-l border-dashed border-gray-300 dark:border-gray-700 h-8 mx-4 group-hover:border-blue-700 group-hover:border-solid transition-colors"></div>
+              <button className="opacity-0 group-hover:opacity-100 flex items-center bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-600 hover:border-blue-700 text-gray-600 dark:text-gray-400 hover:text-blue-700 px-3 py-1.5 rounded text-xs font-medium transition-all shadow-sm">
+                <span className="material-icons text-xs mr-1">add</span> New
+              </button>
+            </div>
+
+            {/* 6:00 PM */}
+            <div className="flex items-center p-4 border-b border-gray-200 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-800/50 transition-colors group">
+              <div className="w-24 flex-shrink-0 text-sm font-medium text-gray-600 dark:text-gray-400">
+                6:00 PM
+              </div>
+              <div className="flex-1 border-l border-dashed border-gray-300 dark:border-gray-700 h-8 mx-4 group-hover:border-blue-700 group-hover:border-solid transition-colors"></div>
+              <button className="opacity-0 group-hover:opacity-100 flex items-center bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-600 hover:border-blue-700 text-gray-600 dark:text-gray-400 hover:text-blue-700 px-3 py-1.5 rounded text-xs font-medium transition-all shadow-sm">
+                <span className="material-icons text-xs mr-1">add</span> New
+              </button>
+            </div>
+
+            {/* 9:00 PM */}
+            <div className="flex items-center p-4 border-b border-gray-200 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-800/50 transition-colors group">
+              <div className="w-24 flex-shrink-0 text-sm font-medium text-gray-600 dark:text-gray-400">
+                9:00 PM
+              </div>
+              <div className="flex-1 border-l border-dashed border-gray-300 dark:border-gray-700 h-8 mx-4 group-hover:border-blue-700 group-hover:border-solid transition-colors relative">
+              </div>
+              <button className="opacity-0 group-hover:opacity-100 flex items-center bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-600 hover:border-blue-700 text-gray-600 dark:text-gray-400 hover:text-blue-700 px-3 py-1.5 rounded text-xs font-medium transition-all shadow-sm">
+                Custom String
+              </button>
+            </div>
+
+            {/* Custom Time */}
+            <div className="flex items-center p-4 hover:bg-gray-50 dark:hover:bg-gray-800/50 transition-colors group bg-gray-50 dark:bg-gray-800/20">
+              <div className="w-24 flex-shrink-0 text-sm font-medium text-blue-700">
+                Custom Time
+              </div>
+              <div className="flex-1 mx-4"></div>
+              <button className="flex items-center bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-600 hover:border-blue-700 text-gray-600 dark:text-gray-400 hover:text-blue-700 px-3 py-1.5 rounded text-xs font-medium transition-all shadow-sm">
+                <span className="material-icons text-xs mr-1">add</span> New
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
     </div>
   )
 }
