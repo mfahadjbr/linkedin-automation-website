@@ -12,6 +12,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
+import { useAuth } from "@/hooks/auth/useAuth"
 
 export default function DashboardLayout({
   children,
@@ -23,15 +24,13 @@ export default function DashboardLayout({
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false)
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
 
-  useEffect(() => {
-    const authed = typeof window !== "undefined" && localStorage.getItem("auth") === "true"
-    if (!authed) router.replace("/login")
-  }, [router])
+  const { isAuthenticated, isLoading: authLoading, user, logout } = useAuth()
 
-  const logout = () => {
-    localStorage.removeItem("auth")
-    router.replace("/login")
-  }
+  useEffect(() => {
+    if (!authLoading && !isAuthenticated) {
+      router.replace("/login")
+    }
+  }, [isAuthenticated, authLoading, router])
 
   return (
     <div className="min-h-screen">
@@ -55,8 +54,8 @@ export default function DashboardLayout({
             <DropdownMenuTrigger asChild>
               <button className="flex items-center gap-2">
                 <Avatar className="w-8 h-8 md:w-10 md:h-10">
-                  <AvatarImage src="https://imgs.search.brave.com/Rj7GDZcu_IZtt0oYYwOSGhjQPqs3XxjZE8-UEDB3Sy8/rs:fit:500:0:1:0/g:ce/aHR0cHM6Ly9pbWcu/ZnJlZXBpay5jb20v/cHJlbWl1bS1wc2Qv/M2QtYXZhdGFyLWNo/YXJhY3Rlcl85NzUx/NjMtNjg4LmpwZz9z/ZW10PWFpc19oeWJy/aWQmdz03NDA" alt="User" />
-                  <AvatarFallback>U</AvatarFallback>
+                  <AvatarImage src="https://imgs.search.brave.com/Rj7GDZcu_IZtt0oYYwOSGhjQPqs3XxjZE8-UEDB3Sy8/rs:fit:500:0:1:0/g:ce/aHR0cHM6Ly9pbWcu/ZnJlZXBpay5jb20v/cHJlbWl1bS1wc2Qv/M2QtYXZhdGFyLWNo/YXJhY3Rlcl85NzUx/NjMtNjg4LmpwZz9z/ZW10PWFpc19oeWJy/aWQmdz03NDA" alt={user?.full_name || "User"} />
+                  <AvatarFallback>{user?.username?.[0]?.toUpperCase() || user?.full_name?.[0]?.toUpperCase() || "U"}</AvatarFallback>
                 </Avatar>
               </button>
             </DropdownMenuTrigger>
@@ -69,7 +68,10 @@ export default function DashboardLayout({
                 <Settings className="mr-2 h-4 w-4" />
                 Settings
               </DropdownMenuItem>
-              <DropdownMenuItem variant="destructive" onSelect={logout}>
+              <DropdownMenuItem variant="destructive" onSelect={() => {
+                logout()
+                router.replace("/login")
+              }}>
                 <LogOut className="mr-2 h-4 w-4" />
                 Logout
               </DropdownMenuItem>

@@ -5,6 +5,9 @@ import { Analytics } from "@vercel/analytics/next"
 import { Suspense } from "react"
 import "./globals.css"
 import { ChatbotWidget } from "@/components/chatbot-widget"
+import { AuthProvider } from "@/hooks/auth/AuthContext"
+import { LinkedInProvider } from "@/hooks/linkedin/LinkedInContext"
+import { RouteGuard } from "@/components/RouteGuard"
 
 const poppins = Poppins({
   subsets: ["latin"],
@@ -26,9 +29,15 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body className={`${poppins.variable} font-sans`}>
-        <Suspense fallback={null}>{children}</Suspense>
-        <Analytics />
-        <ChatbotWidget />
+        <AuthProvider>
+          <LinkedInProvider>
+            <RouteGuard>
+              <Suspense fallback={null}>{children}</Suspense>
+              <Analytics />
+              <ChatbotWidget />
+            </RouteGuard>
+          </LinkedInProvider>
+        </AuthProvider>
       </body>
     </html>
   )
