@@ -21,13 +21,13 @@ export const RouteGuard = ({ children }: RouteGuardProps) => {
 
   useEffect(() => {
     if (!isLoading) {
-      // Redirect unauthenticated users from protected routes
+      // Only redirect to login if user is not authenticated and trying to access protected routes
       if (isProtectedRoute && !isAuthenticated) {
         router.push('/login');
         return;
       }
 
-      // Redirect authenticated users from auth routes
+      // Only redirect to dashboard if user is authenticated and on auth routes
       if (isAuthRoute && isAuthenticated) {
         router.push('/dashboard');
         return;

@@ -8,6 +8,7 @@ import { ChatbotWidget } from "@/components/chatbot-widget"
 import { AuthProvider } from "@/hooks/auth/AuthContext"
 import { LinkedInProvider } from "@/hooks/linkedin/LinkedInContext"
 import { RouteGuard } from "@/components/RouteGuard"
+import { AppLayout } from "@/components/AppLayout"
 
 const poppins = Poppins({
   subsets: ["latin"],
@@ -36,7 +37,9 @@ export default function RootLayout({
         <AuthProvider>
           <LinkedInProvider>
             <RouteGuard>
-              <Suspense fallback={null}>{children}</Suspense>
+              <AppLayout>
+                <Suspense fallback={null}>{children}</Suspense>
+              </AppLayout>
               <Analytics />
               <ChatbotWidget />
             </RouteGuard>
